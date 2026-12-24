@@ -2,6 +2,8 @@
 
 ## 0.1.2 — Android setup and release privacy checks
 
+- Added certificate key identifiers for strict TLS clients, including Python 3.13,
+  and migration of older local certificates while preserving pairing links.
 - Added fork-safe CI, a protected maintainer release workflow, SignPath support,
   Windows publisher/timestamp verification and checksums generated after signing.
 - Added contribution/release documentation, pull-request guidance and Dependabot.
