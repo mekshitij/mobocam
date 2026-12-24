@@ -52,6 +52,12 @@ to add a Home screen shortcut or bookmark. Save the complete private camera link
 Links persist across restarts; scan a new QR after a PC address/certificate change.
 Do not share camera links, viewer links or private runtime files publicly.
 
+An upgrade from an older certificate format can regenerate the local CA to meet
+strict TLS validation requirements. If that happens, remove the old MoboCam CA
+from the phone, scan the certificate QR again, verify its fingerprint and install
+the new CA. Pairing tokens are preserved; the app does not disable certificate
+validation to retain an incompatible certificate.
+
 References: [Google certificate settings](https://support.google.com/pixelphone/answer/2844832),
 [Android tethering](https://support.google.com/android/answer/9059108),
 [Android CA installation](https://arubanetworking.hpe.com/techdocs/VIA/oxygen/VIA%20User%20Guide/authentication/android-install-trusted-ca-and-user-certificates.html).

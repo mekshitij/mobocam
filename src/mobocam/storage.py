@@ -112,6 +112,10 @@ def tls_identity(folder, addresses):
             and certificate.not_valid_after_utc > now + EXPIRY_MARGIN
             and certificate.not_valid_before_utc <= now
             and ca.not_valid_after_utc > now + EXPIRY_MARGIN
+            and certificate.extensions.get_extension_for_class(
+                x509.AuthorityKeyIdentifier
+            ).value.key_identifier
+            == ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value.digest
         )
     except (OSError, ValueError, x509.ExtensionNotFound):
         valid = False
@@ -128,6 +132,10 @@ def tls_identity(folder, addresses):
             .not_valid_before(now - CLOCK_MARGIN)
             .not_valid_after(now + dt.timedelta(days=CERT_DAYS))
             .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), critical=False)
+            .add_extension(
+                x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False
+            )
             .add_extension(
                 x509.KeyUsage(
                     digital_signature=True,
@@ -153,6 +161,10 @@ def tls_identity(folder, addresses):
             .not_valid_before(now - CLOCK_MARGIN)
             .not_valid_after(now + dt.timedelta(days=CERT_DAYS))
             .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+            .add_extension(
+                x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False
+            )
             .add_extension(
                 x509.SubjectAlternativeName([x509.IPAddress(ip) for ip in sorted(expected)]), critical=False
             )

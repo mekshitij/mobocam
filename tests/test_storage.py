@@ -7,6 +7,7 @@ import ssl
 import pytest
 from aiohttp import ClientSession, TCPConnector, web
 from aiohttp.test_utils import TestServer
+from cryptography import x509
 from filelock import Timeout
 
 from mobocam.storage import load_tokens, private_state, tls_identity
@@ -62,6 +63,7 @@ def test_tls_identity_reused_and_validates_hostname(tmp_path):
         await server.start_server(ssl=context)
         try:
             trust = ssl.create_default_context(cadata=ssl.DER_cert_to_PEM_cert(ca))
+            trust.verify_flags |= ssl.VERIFY_X509_STRICT
             async with ClientSession(connector=TCPConnector(ssl=trust)) as client:
                 async with client.get(server.make_url("/")) as response:
                     assert await response.text() == "verified"
@@ -69,3 +71,31 @@ def test_tls_identity_reused_and_validates_hostname(tmp_path):
             await server.close()
 
     asyncio.run(case())
+
+
+def test_legacy_certificate_regenerated_without_changing_pairing_links(tmp_path, monkeypatch):
+    """Upgrade cached identities lacking strict TLS identifiers without resetting role tokens."""
+    original_add = x509.CertificateBuilder.add_extension
+
+    def legacy_extension(builder, extension, critical):
+        """Generate the previous certificate format only for this isolated migration fixture.
+
+        Args:
+            builder (CertificateBuilder): Current synthetic certificate builder.
+            extension (ExtensionType): Candidate extension from the production generator.
+            critical (bool): Requested criticality flag.
+        Returns:
+            CertificateBuilder: Builder omitting only the legacy-missing identifiers.
+        """
+        if isinstance(extension, (x509.SubjectKeyIdentifier, x509.AuthorityKeyIdentifier)):
+            return builder
+        return original_add(builder, extension, critical)
+
+    tokens = load_tokens(tmp_path)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(x509.CertificateBuilder, "add_extension", legacy_extension)
+        _, previous = tls_identity(tmp_path, ("127.0.0.1",))
+    _, upgraded = tls_identity(tmp_path, ("127.0.0.1",))
+    assert upgraded != previous
+    assert load_tokens(tmp_path) == tokens
+    assert tls_identity(tmp_path, ("127.0.0.1",))[1] == upgraded
