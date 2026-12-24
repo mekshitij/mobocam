@@ -1,0 +1,120 @@
+name: MoboCam checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      windows-artifact-id:
+        description: Verified Windows and source candidate from this workflow run.
+        value: ${{ jobs.windows-executable.outputs.artifact-id }}
+      version:
+        description: Numeric project version.
+        value: ${{ jobs.windows-executable.outputs.version }}
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-executable:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.candidate.outputs.artifact-id }}
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.13'
+          architecture: x64
+      - run: python -m pip install -r requirements.lock -r requirements-windows-build.lock
+      - run: python -m pip install --no-deps .
+      - id: metadata
+        run: python tools/release.py metadata --github-output
+      - run: python -m pip install "build>=1.3,<2"
+      - run: python -m build
+      - run: python tools/build_windows.py
+      - run: python tools/verify_windows.py "dist/$env:MOBOCAM_EXE"
+        env:
+          MOBOCAM_EXE: ${{ steps.metadata.outputs.windows-exe }}
+      - run: python tools/smoke_windows.py "dist/$env:MOBOCAM_EXE"
+        env:
+          MOBOCAM_EXE: ${{ steps.metadata.outputs.windows-exe }}
+      - run: python tools/package_release.py
+      - run: python tools/verify_artifacts.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: candidate
+        with:
+          name: mobocam-windows-x64-candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  python:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m pytest
+      - run: python -m build
+  browser-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip_audit -r requirements.lock --no-deps --disable-pip
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=optional
+      - run: npm run check:js
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: python -m build
+      - run: python tools/package_release.py
+      - run: python tools/verify_artifacts.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobocam-release-candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  all-checks:
+    name: all-checks
+    if: ${{ always() }}
+    needs: [python, browser-and-release, windows-executable]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every check to pass
+        env:
+          PYTHON_RESULT: ${{ needs.python.result }}
+          BROWSER_RESULT: ${{ needs.browser-and-release.result }}
+          WINDOWS_RESULT: ${{ needs.windows-executable.result }}
+        run: test "$PYTHON_RESULT" = success && test "$BROWSER_RESULT" = success && test "$WINDOWS_RESULT" = success
