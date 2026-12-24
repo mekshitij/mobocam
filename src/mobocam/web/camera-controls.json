@@ -1,0 +1,31 @@
+{
+  "presets": {
+    "720p30": {"label": "720p / 30 fps", "width": 1280, "height": 720, "frameRate": 30},
+    "1080p30": {"label": "1080p / 30 fps", "width": 1920, "height": 1080, "frameRate": 30},
+    "1080p60": {"label": "1080p / 60 fps", "width": 1920, "height": 1080, "frameRate": 60},
+    "4k30": {"label": "4K / 30 fps", "width": 3840, "height": 2160, "frameRate": 30, "exact": true}
+  },
+  "rotations": [0, 90, 180, 270],
+  "display": {
+    "brightness": {"label": "Output brightness", "min": 0.25, "max": 2, "step": 0.05, "default": 1},
+    "contrast": {"label": "Output contrast", "min": 0.25, "max": 2, "step": 0.05, "default": 1},
+    "saturation": {"label": "Output saturation", "min": 0, "max": 2, "step": 0.05, "default": 1},
+    "digitalZoom": {"label": "Digital crop", "min": 1, "max": 3, "step": 0.1, "default": 1}
+  },
+  "modes": ["none", "manual", "single-shot", "continuous"],
+  "hardware": {
+    "zoom": {"label": "Zoom", "kind": "number"},
+    "torch": {"label": "Torch", "kind": "boolean"},
+    "focusMode": {"label": "Focus mode", "kind": "mode"},
+    "focusDistance": {"label": "Focus distance", "kind": "number"},
+    "exposureMode": {"label": "Exposure mode", "kind": "mode"},
+    "exposureCompensation": {"label": "Exposure compensation", "kind": "number"},
+    "exposureTime": {"label": "Exposure time", "kind": "number"},
+    "whiteBalanceMode": {"label": "White balance", "kind": "mode"},
+    "colorTemperature": {"label": "Color temperature", "kind": "number"},
+    "brightness": {"label": "Brightness", "kind": "number"},
+    "contrast": {"label": "Contrast", "kind": "number"},
+    "saturation": {"label": "Saturation", "kind": "number"},
+    "sharpness": {"label": "Sharpness", "kind": "number"}
+  }
+}

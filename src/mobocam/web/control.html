@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoboCam studio</title><link rel="stylesheet" href="/style.css">
+<body class="studio">
+<main>
+  <header class="studio-header"><div><p class="eyebrow">MOBOCAM</p><h1>Your pocket. Your studio.</h1></div><span id="connection" class="badge">Connecting…</span></header>
+  <p id="notice" role="status" class="notice"></p>
+  <div class="studio-grid">
+    <section class="card preview-card"><div class="section-header"><h2>Live preview</h2><label class="check"><input id="showPreview" type="checkbox" checked> Enable preview</label></div>
+      <div class="preview-stage"><iframe id="preview" title="Muted live camera preview" allow="autoplay" hidden></iframe><p id="previewHint">Scan the setup code on your phone to connect.</p></div>
+      <div class="telemetry"><span id="captureInfo">Capture: —</span><span id="receiveInfo">Received: —</span></div>
+      <p class="hint">Preview is muted. OBS receives microphone audio separately. Preview uses one of four receiver slots.</p>
+    </section>
+    <section class="card"><h2>Camera</h2><p id="cameraHint" class="hint">Connect your phone and tap Start camera once to grant permission.</p>
+      <div class="buttons"><button id="start" disabled>Start</button><button id="pause" class="secondary" disabled>Pause video</button><button id="stop" class="danger" disabled>Stop camera</button><button id="mute" class="secondary" disabled>Mute microphone</button></div>
+      <label>Camera <select id="camera" disabled><option value="environment">Rear</option><option value="user">Front</option></select></label>
+      <label>Quality <select id="quality" disabled></select></label>
+      <p class="hint">4K is requested at exact dimensions. The phone and browser must support it. Pause sends black video; Stop releases the camera and microphone.</p>
+    </section>
+    <section class="card"><h2>Frame</h2><label class="check"><input id="mirror" type="checkbox"> Mirror output</label>
+      <label>Rotation <select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+      <label>Fit <select id="fit"><option value="contain">Fit entire frame</option><option value="cover">Fill frame (crop)</option></select></label>
+      <div id="imageControls"></div><button id="resetImage" class="secondary">Reset image adjustments</button>
+      <p class="hint">Frame controls apply to OBS and every connected preview.</p>
+      <p class="hint">Output brightness, contrast, saturation and digital crop are software adjustments, not physical lens or exposure controls.</p>
+    </section>
+    <section class="card"><h2>Lens &amp; exposure</h2><p id="hardwareHint" class="hint">Start the camera to discover supported controls.</p><div id="hardware"></div></section>
+    <section class="card wide"><details id="setup" open><summary>Connect your phone</summary><p>Scan a camera QR code and open it in Safari on iPhone or Chrome on Android. Keep the browser foregrounded and the phone unlocked.</p><div id="connections" class="pairing-grid"></div>
+      <p class="hint">Save MoboCam with Safari Share → Add to Home Screen on iPhone, or the Chrome menu on Android. If the PC address changes, restart MoboCam and scan the updated code.</p></details></section>
+    <section class="card wide"><h2>OBS Browser Source</h2><label for="viewerLink">Paste this private link into an OBS Browser Source</label><div class="copy-row"><input id="viewerLink" readonly><button id="copyViewer" type="button">Copy OBS link</button></div>
+      <p class="hint">Set source dimensions to 1920 × 1080, or 3840 × 2160 for 4K. Enable “Control audio via OBS” for microphone audio. Links persist across restarts; keep them private.</p></section>
+  </div>
+</main>
+<script type="module" src="/control.js"></script>
+</body></html>

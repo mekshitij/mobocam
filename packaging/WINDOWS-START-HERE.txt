@@ -1,0 +1,29 @@
+MoboCam for Windows x64
+
+1. Run MoboCam.exe as your normal Windows user. Python and Node.js are not required.
+2. The PC studio opens automatically. Keep the console window open while using it.
+3. Connect your Android or iPhone to the same local network, scan the setup QR, install/trust
+   the certificate using the displayed fingerprint, and tap Start camera in Chrome (Android) or Safari (iPhone).
+4. Copy the OBS link from the dashboard into an OBS Browser Source.
+5. Press Ctrl+C in the MoboCam console to stop the server.
+
+Running the EXE again reopens the matching existing dashboard. Private links and
+certificates live in your Windows user-data folder, never beside or inside this
+download. Each new PC creates its own identity. Nothing is uploaded to a service.
+
+Check RELEASE.json for this download's Windows signature status. Unsigned builds
+may display an unknown-publisher notice; signed builds can still show SmartScreen
+reputation notices. Check the download source and SHA-256 checksum. This package
+does not disable security software or automatically modify your firewall.
+If Windows asks, allow MoboCam on the intended trusted local network.
+
+Phone certificate/permission steps are required. Android uses USB tethering.
+iPhone USB networking requires Apple Devices/iTunes and Personal Hotspot. OBS is a separate application.
+
+Command-line options remain available, including --ip <computer-ip>, --no-open,
+--http-port, --https-port, --state-dir, --reset-links, --version and --licenses.
+The app requires writable Windows Temp and user-data directories. No administrator
+launch is needed. Windows 10/11 x64 is the target; other architectures are untested.
+
+MIT project license: LICENSE. Bundled runtime notices: THIRD-PARTY-NOTICES.txt.
+The same notices are embedded in the EXE and can be printed with --licenses.

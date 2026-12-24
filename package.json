@@ -1,0 +1,16 @@
+{
+  "name": "mobocam-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "playwright test",
+    "lint": "eslint .",
+    "check:js": "node tools/check-js.cjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.62.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

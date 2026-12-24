@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="MoboCam">
+<meta name="application-name" content="MoboCam">
+<title>MoboCam</title>
+<link rel="stylesheet" href="/style.css">
+<body class="phone">
+<video id="video" autoplay muted playsinline></video>
+<details id="controls" class="phone-panel" open>
+  <summary><strong>MoboCam</strong><span class="expanded">Minimize</span><span class="collapsed">Show controls</span></summary>
+  <div class="panel-body">
+    <p>Your phone camera. Your local studio.</p>
+    <label>Camera <select id="camera"><option value="environment">Rear</option><option value="user">Front</option></select></label>
+    <label>Quality <select id="quality"></select></label>
+    <label class="check"><input id="audio" type="checkbox"> Include microphone</label>
+    <label class="check"><input id="allowControl" type="checkbox" checked> Allow controls from this PC</label>
+    <p class="hint">Tap Start here once to grant permission. You can then control this camera from the PC.</p>
+    <div class="buttons"><button id="start" disabled>Start camera</button><button id="stop" class="secondary" disabled>Stop</button></div>
+    <p id="status" role="status">Connecting…</p><p id="captureInfo" class="hint"></p>
+  </div>
+</details>
+<button id="play" class="play" hidden>Enable preview</button>
+<script type="module" src="/phone.js"></script>
+</body></html>
